@@ -1,5 +1,6 @@
 from fastapi import FastAPI
-from routers import tasks # , auth (נוסיף בהמשך)
+from routers import tasks 
+from routers import auth # <-- מחזירים את הייבוא!
 
 # הגדרת metadata לפרויקט כפי שהמלצנו
 description = """
@@ -16,10 +17,9 @@ app = FastAPI(
 # כל הנתיבים ב-tasks.py יקבלו את הקידומת /v1
 app.include_router(tasks.router, prefix="/v1")
 
+app.include_router(auth.router, prefix="/v1") # <-- מחזירים את הראוטר!
+
 # נתיב בסיסי לבדיקת תקינות
 @app.get("/")
 def read_root():
     return {"message": "Welcome to the To-Do List API v1"}
-
-# **שלב הבא:** הוספת הראוטר של האימות (auth)
-# app.include_router(auth.router, prefix="/v1")

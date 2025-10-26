@@ -1,6 +1,8 @@
 # backend/routers/tasks.py
-from fastapi import APIRouter, HTTPException
-from typing import List
+
+from typing import List # יש לייבא את List
+from fastapi import APIRouter, HTTPException, Depends
+from helpers.auth import get_current_user_id # פונקציית האימות של JWT
 from datetime import datetime
 
 from schemas.task import Task, TaskCreate, TaskUpdate
@@ -11,25 +13,20 @@ router = APIRouter(
     tags=["Tasks (משימות)"],
 )
 
+
 # מדמה בסיס נתונים (ORM)
 tasks_db = {
-    1: Task(id=1, user_id=101, title="לסיים מפרט API", description="לפי עקרונות REST", is_completed=False, created_at=datetime.now(), updated_at=datetime.now()),
-    2: Task(id=2, user_id=101, title="קניות", is_completed=True, created_at=datetime.now(), updated_at=datetime.now()),
+    # 💡 שנה את user_id=101 ל-user_id=1 עבור שתי המשימות הקיימות:
+    1: Task(id=1, user_id=1, title="לסיים מפרט API", description="לפי עקרונות REST", is_completed=False, created_at=datetime.now(), updated_at=datetime.now()),
+    2: Task(id=2, user_id=1, title="קניות", is_completed=True, created_at=datetime.now(), updated_at=datetime.now()),
 }
 next_id = 3
-
-# פונקציית עזר זמנית לזיהוי משתמש (תוחלף ע"י JWT בהמשך)
-def get_mock_user_id():
-    """מדמה החזרת מזהה משתמש קבוע לצורך פיתוח."""
-    return 101 # כל המשימות כרגע שייכות ל-user_id 101
-
 # -----------------------------------------------------------
 # 1. GET - קבלת רשימת משימות
 # -----------------------------------------------------------
 @router.get("/", response_model=List[Task])
-async def list_tasks():
-    # משתמש בערך הזמני עד ש-JWT יוכנס
-    user_id = get_mock_user_id() 
+async def list_tasks(user_id: int = Depends(get_current_user_id)):
+    """אחזור כל המשימות השייכות למשתמש המאומת (JWT)."""
     user_tasks = [task for task in tasks_db.values() if task.user_id == user_id]
     return user_tasks
 
@@ -37,13 +34,13 @@ async def list_tasks():
 # 2. POST - יצירת משימה חדשה
 # -----------------------------------------------------------
 @router.post("/", response_model=Task, status_code=201)
-async def create_task(task_in: TaskCreate):
+async def create_task(task_in: TaskCreate, user_id: int = Depends(get_current_user_id)):
+    """יצירת משימה חדשה למשתמש המאומת (JWT)."""
     global next_id
-    user_id = get_mock_user_id() # משתמש בערך הזמני
     
     new_task = Task(
         id=next_id,
-        user_id=user_id,
+        user_id=user_id, # משתמש ב-ID שהתקבל מהטוקן
         title=task_in.title,
         description=task_in.description,
         is_completed=False,
@@ -59,13 +56,13 @@ async def create_task(task_in: TaskCreate):
 # 3. PATCH - עדכון חלקי של משימה
 # -----------------------------------------------------------
 @router.patch("/{task_id}", response_model=Task)
-async def update_task(task_id: int, task_in: TaskUpdate):
-    user_id = get_mock_user_id() # משתמש בערך הזמני
+async def update_task(task_id: int, task_in: TaskUpdate, user_id: int = Depends(get_current_user_id)):
+    """עדכון משימה של המשתמש המאומת."""
     
     if task_id not in tasks_db:
         raise HTTPException(status_code=404, detail="Task not found")
 
-    # בדיקת הרשאה זמנית
+    # בדיקת הרשאה (הפעם, עם ה-ID האמיתי מהטוקן)
     if tasks_db[task_id].user_id != user_id:
         raise HTTPException(status_code=403, detail="Not authorized to update this task")
 
@@ -82,15 +79,15 @@ async def update_task(task_id: int, task_in: TaskUpdate):
 # 4. DELETE - מחיקת משימה
 # -----------------------------------------------------------
 @router.delete("/{task_id}", status_code=204)
-async def delete_task(task_id: int):
-    user_id = get_mock_user_id() # משתמש בערך הזמני
+async def delete_task(task_id: int, user_id: int = Depends(get_current_user_id)):
+    """מחיקת משימה של המשתמש המאומת."""
     
     if task_id not in tasks_db:
         raise HTTPException(status_code=404, detail="Task not found")
 
-    # בדיקת הרשאה זמנית
+    # בדיקת הרשאה (הפעם, עם ה-ID האמיתי מהטוקן)
     if tasks_db[task_id].user_id != user_id:
         raise HTTPException(status_code=403, detail="Not authorized to delete this task")
         
     del tasks_db[task_id]
-    return {}
+    return {} # אין תוכן להחזיר ב-204
