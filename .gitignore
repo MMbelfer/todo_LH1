@@ -1,0 +1,23 @@
+# Dependencies
+/node_modules
+/frontend/node_modules
+/backend/venv
+/backend/__pycache__
+
+# Environment Variables & Secrets (CRITICAL)
+.env
+.env.local
+# נשתמש ב-podman-compose.yml, אבל פרטי חיבור רגישים צריכים להיות במשתני סביבה ולא בקוד
+
+# Logs and Build Artifacts
+/dist
+/frontend/dist
+npm-debug.log*
+yarn-error.log*
+
+# macOS/Windows system files
+.DS_Store
+Thumbs.db
+
+# VS Code settings (optional, you can share these if you want)
+.vscode/
