@@ -1,0 +1,30 @@
+@'
+# === Python ===
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# === Virtual Envs ===
+.venv/
+venv/
+
+# === System Files ===
+.DS_Store
+Thumbs.db
+
+# === IDEs ===
+.idea/
+.vscode/
+
+# === Frontend ===
+node_modules/
+frontend/build/
+
+# === Database & Secrets ===
+db.sqlite3
+.env
+.env.*
+.flaskenv
+/backend/helpers/secrets.py
+'@ | Out-File -Encoding UTF8 .gitignore

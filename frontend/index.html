@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TaskFlow</title>
+
+    <!-- ✅ Tailwind via CDN (לבדיקה מידית) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Inter", "system-ui", "sans-serif"],
+            },
+            colors: {
+              primary: {
+                50: "#EEF2FF",
+                100: "#E0E7FF",
+                500: "#6366F1",
+                600: "#4F46E5",
+              },
+            },
+          },
+        },
+      };
+    </script>
+
+    <!-- ✅ Google Font – Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+
+  <body class="bg-gray-900 text-gray-100 font-sans">
+    <div id="root"></div>
+
+    <!-- ✅ Main React entry -->
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

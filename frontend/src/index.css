@@ -1,0 +1,20 @@
+/* 1. הוראות חובה להזרקת Tailwind */
+/* שלוש השורות האלה אומרות ל-Vite להשתמש ב-Tailwind כדי לעבד את ה-Classes */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* 2. סגנונות גלובליים (התאמה לעיצוב הכהה) */
+body {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  
+  /* הגדרת רקע כהה גלובלי וצבע טקסט בסיסי לבן */
+  background-color: #121212; 
+  color: white; 
+  
+  /* שימוש בפונט נקי */
+  font-family: 'Inter', sans-serif;
+}
+
